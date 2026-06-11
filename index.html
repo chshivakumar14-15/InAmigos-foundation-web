@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Spread awareness about InAmigos Foundation, a Section 8 NGO in India working on education, women's empowerment, animal welfare, and environmental sustainability. Join us to make a difference.">
+    <meta name="keywords" content="InAmigos, InAmigos Foundation, NGO India, Project Seva, Project Bachpanshala, Volunteer, Donate, Social Impact, Chhattisgarh NGO">
+    <meta name="author" content="InAmigos Foundation">
+    
+    <!-- Open Graph Metadata -->
+    <meta property="og:title" content="InAmigos Foundation - Empowering Lives, Fostering Change">
+    <meta property="og:description" content="Dedicated to education, women's empowerment, animal welfare, and environmental conservation. Join the #InAmigos movement.">
+    <meta property="og:type" content="website">
+    
+    <title>InAmigos Foundation | Empowering Lives, Inspiring Change</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Core Style -->
+    <link rel="stylesheet" href="styles.css">
+    <style>
+      /* ── LIKE BUTTON ── */
+      .modal-like-row { display:flex; gap:12px; margin-bottom:24px; }
+      .like-btn { display:inline-flex; align-items:center; gap:8px; background:var(--bg-tertiary); border:1px solid var(--glass-border); color:var(--text-secondary); font-family:var(--font-heading); font-size:0.9rem; font-weight:600; padding:10px 20px; border-radius:100px; cursor:pointer; transition:all 0.25s; }
+      .like-btn:hover { border-color:var(--danger); color:var(--danger); background:rgba(239,68,68,0.05); }
+      .like-btn.liked { background:rgba(239,68,68,0.1); border-color:var(--danger); color:var(--danger); }
+      .like-btn.liked i { animation: heartbeat 0.3s ease; }
+      @keyframes heartbeat { 0%,100%{transform:scale(1)} 50%{transform:scale(1.35)} }
+      .share-btn { display:inline-flex; align-items:center; gap:8px; background:var(--bg-tertiary); border:1px solid var(--glass-border); color:var(--text-secondary); font-family:var(--font-heading); font-size:0.9rem; font-weight:600; padding:10px 20px; border-radius:100px; cursor:pointer; transition:all 0.25s; }
+      .share-btn:hover { border-color:var(--primary); color:var(--primary); }
+      /* ── COMMENTS ── */
+      .modal-comments-section { border-top:1px solid var(--glass-border); padding-top:24px; margin-top:8px; }
+      .comments-list { max-height:260px; overflow-y:auto; margin-bottom:20px; display:flex; flex-direction:column; gap:14px; padding-right:4px; }
+      .comments-list::-webkit-scrollbar { width:4px; } .comments-list::-webkit-scrollbar-thumb { background:var(--glass-border); border-radius:2px; }
+      .comment-item { display:flex; gap:12px; align-items:flex-start; }
+      .comment-avatar { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.9rem; color:#fff; flex-shrink:0; }
+      .comment-content { flex:1; }
+      .comment-header { display:flex; align-items:baseline; gap:8px; margin-bottom:4px; }
+      .comment-header strong { font-size:0.88rem; }
+      .comment-date { font-size:0.75rem; color:var(--text-muted); }
+      .comment-content p { font-size:0.88rem; color:var(--text-secondary); line-height:1.5; }
+      .comments-loading, .no-comments { font-size:0.88rem; color:var(--text-muted); text-align:center; padding:16px 0; }
+      .comment-form { display:flex; flex-direction:column; gap:10px; }
+      .comment-name-input, .comment-text-input { background:var(--input-bg); border:1px solid var(--input-border); color:var(--text-primary); font-family:var(--font-primary); font-size:0.9rem; padding:10px 14px; border-radius:var(--border-radius-sm); outline:none; transition:border 0.2s; width:100%; }
+      .comment-name-input:focus, .comment-text-input:focus { border-color:var(--primary); }
+      .comment-text-input { resize:vertical; min-height:60px; }
+      /* ── DONATION MINI MODAL ── */
+      #donation-mini-modal { position:fixed; inset:0; z-index:4000; display:flex; align-items:center; justify-content:center; }
+      .donation-modal-backdrop { position:absolute; inset:0; background:rgba(15,23,42,0.85); backdrop-filter:blur(6px); }
+      .donation-modal-box { position:relative; width:100%; max-width:420px; margin:20px; padding:36px; z-index:1; }
+      .donation-modal-header { text-align:center; margin-bottom:24px; }
+      .donation-modal-header h3 { font-size:1.4rem; margin-bottom:6px; }
+      .donation-modal-header p { color:var(--text-secondary); font-size:0.95rem; }
+      /* ── NEWSLETTER BAR ── */
+      .newsletter-section { background:linear-gradient(135deg,rgba(13,148,136,0.12),rgba(249,115,22,0.08)); border-top:1px solid var(--glass-border); border-bottom:1px solid var(--glass-border); padding:60px 0; }
+      .newsletter-inner { display:flex; align-items:center; justify-content:space-between; gap:40px; flex-wrap:wrap; }
+      .newsletter-text h3 { font-size:1.6rem; font-family:var(--font-heading); margin-bottom:8px; }
+      .newsletter-text p { color:var(--text-secondary); font-size:0.95rem; }
+      .newsletter-wrap { display:flex; gap:10px; flex:1; max-width:440px; }
+      .newsletter-input { flex:1; background:var(--input-bg); border:1px solid var(--input-border); color:var(--text-primary); font-family:var(--font-primary); font-size:0.95rem; padding:12px 16px; border-radius:var(--border-radius-sm); outline:none; transition:border 0.2s; }
+      .newsletter-input:focus { border-color:var(--primary); }
+      /* ── ADMIN LINK IN NAV ── */
+      .admin-nav-link { font-size:0.75rem !important; padding:5px 12px; border-radius:100px; background:rgba(249,115,22,0.1); color:var(--accent) !important; border:1px solid rgba(249,115,22,0.25); font-weight:700 !important; }
+      .admin-nav-link::after { display:none !important; }
+    </style>
+</head>
+<body class="dark-theme">
+    <!-- Background glow spheres for premium visual effect -->
+    <div class="glow-sphere sphere-1"></div>
+    <div class="glow-sphere sphere-2"></div>
+    <div class="glow-sphere sphere-3"></div>
+
+    <!-- Header & Navigation -->
+    <header class="main-header">
+        <div class="container nav-container">
+            <a href="#" class="logo" id="header-logo" aria-label="InAmigos Foundation Home">
+                <svg width="40" height="40" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg" class="logo-svg">
+                    <circle cx="25" cy="25" r="23" stroke="url(#logo-gradient)" stroke-width="3"/>
+                    <path d="M16 28V16H20V28H16ZM22 28V20H26V28H22ZM28 28V23H32V28H28ZM34 28V16H38V28H34ZM16 34H38V37H16V34Z" fill="url(#logo-gradient)"/>
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0" y1="0" x2="50" y2="50" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#0D9488" />
+                            <stop offset="1" stop-color="#F97316" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo-text">InAmigos<span class="logo-accent">.</span></span>
+            </a>
+            
+            <nav class="navbar" id="navbar" role="navigation">
+                <ul class="nav-menu">
+                    <li><a href="#home" class="nav-link active">Home</a></li>
+                    <li><a href="#about" class="nav-link">About Us</a></li>
+                    <li><a href="#projects" class="nav-link">Our Projects</a></li>
+                    <li><a href="#calculator" class="nav-link">See Impact</a></li>
+                    <li><a href="#gallery" class="nav-link">Gallery</a></li>
+                    <li><a href="#volunteer" class="nav-link">Join Us</a></li>
+                    <li><a href="/admin" class="nav-link admin-nav-link" target="_blank"><i class="fa-solid fa-gauge"></i> Admin</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-actions">
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Light/Dark Theme">
+                    <i class="fa-solid fa-sun icon-sun"></i>
+                    <i class="fa-solid fa-moon icon-moon"></i>
+                </button>
+                <a href="#calculator" class="btn btn-primary btn-nav-cta">Donate</a>
+                <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Toggle Navigation Menu">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero-section">
+            <div class="container hero-container">
+                <div class="hero-content">
+                    <div class="badge">#InAmigos Movement</div>
+                    <h1 class="hero-title">Empowering Lives. Inspiring Hope. <span class="gradient-text">Fostering Change.</span></h1>
+                    <p class="hero-description">
+                        We are a registered Section 8 non-profit organization dedicated to building an inclusive, compassionate, and self-reliant society. Through collective action and sustainable projects, we touch lives across India.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="#volunteer" class="btn btn-primary"><i class="fa-solid fa-hands-holding"></i> Volunteer With Us</a>
+                        <a href="#projects" class="btn btn-secondary"><i class="fa-solid fa-circle-play"></i> Explore Projects</a>
+                    </div>
+                    <div class="hero-trust">
+                        <div class="trust-item"><i class="fa-solid fa-circle-check"></i> NITI Aayog Reg.</div>
+                        <div class="trust-item"><i class="fa-solid fa-shield-heart"></i> 80G & 12A Certified</div>
+                        <div class="trust-item"><i class="fa-solid fa-gem"></i> 100% Transparency</div>
+                    </div>
+                </div>
+                <div class="hero-graphics-container">
+                    <div class="hero-image-wrapper">
+                        <!-- Custom designed graphic representing unity and hope -->
+                        <div class="visual-deco-circle"></div>
+                        <svg class="hero-vector-illustration" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="vector-grad-1" x1="0" y1="0" x2="500" y2="500" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#0D9488" stop-opacity="0.8"/>
+                                    <stop offset="0.5" stop-color="#3B82F6" stop-opacity="0.5"/>
+                                    <stop offset="1" stop-color="#F97316" stop-opacity="0.8"/>
+                                </linearGradient>
+                                <filter id="glow-filter" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="15" result="blur" />
+                                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                </filter>
+                            </defs>
+                            <!-- Overlapping styled circles representing community & help -->
+                            <circle cx="250" cy="250" r="140" stroke="url(#vector-grad-1)" stroke-width="2" stroke-dasharray="10 5" />
+                            <circle cx="250" cy="250" r="100" fill="url(#vector-grad-1)" fill-opacity="0.15" filter="url(#glow-filter)" />
+                            
+                            <!-- Connection nodes representing networking -->
+                            <g class="node-group">
+                                <circle cx="170" cy="180" r="16" fill="#0D9488" />
+                                <text x="170" y="184" fill="#ffffff" font-size="10" text-anchor="middle" font-family="'Outfit', sans-serif" font-weight="bold">S</text>
+                                <circle cx="330" cy="180" r="16" fill="#3B82F6" />
+                                <text x="330" y="184" fill="#ffffff" font-size="10" text-anchor="middle" font-family="'Outfit', sans-serif" font-weight="bold">B</text>
+                                <circle cx="250" cy="350" r="16" fill="#F97316" />
+                                <text x="250" y="354" fill="#ffffff" font-size="10" text-anchor="middle" font-family="'Outfit', sans-serif" font-weight="bold">J</text>
+                                <circle cx="150" cy="300" r="16" fill="#EF4444" />
+                                <text x="150" y="304" fill="#ffffff" font-size="10" text-anchor="middle" font-family="'Outfit', sans-serif" font-weight="bold">U</text>
+                                <circle cx="350" cy="300" r="16" fill="#10B981" />
+                                <text x="350" y="304" fill="#ffffff" font-size="10" text-anchor="middle" font-family="'Outfit', sans-serif" font-weight="bold">P</text>
+                                <circle cx="250" cy="130" r="16" fill="#8B5CF6" />
+                                <text x="250" y="134" fill="#ffffff" font-size="10" text-anchor="middle" font-family="'Outfit', sans-serif" font-weight="bold">V</text>
+                                
+                                <!-- Connecting lines -->
+                                <line x1="170" y1="180" x2="250" y2="130" stroke="rgba(255,255,255,0.2)" stroke-width="2" />
+                                <line x1="250" y1="130" x2="330" y2="180" stroke="rgba(255,255,255,0.2)" stroke-width="2" />
+                                <line x1="330" y1="180" x2="350" y2="300" stroke="rgba(255,255,255,0.2)" stroke-width="2" />
+                                <line x1="350" y1="300" x2="250" y2="350" stroke="rgba(255,255,255,0.2)" stroke-width="2" />
+                                <line x1="250" y1="350" x2="150" y2="300" stroke="rgba(255,255,255,0.2)" stroke-width="2" />
+                                <line x1="150" y1="300" x2="170" y2="180" stroke="rgba(255,255,255,0.2)" stroke-width="2" />
+                                <line x1="170" y1="180" x2="250" y2="250" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" />
+                                <line x1="330" y1="180" x2="250" y2="250" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" />
+                                <line x1="250" y1="350" x2="250" y2="250" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" />
+                            </g>
+                            <!-- Visual core heart shape inside -->
+                            <path d="M250 262C250 262 232 248 232 238C232 230.82 237.82 225 245 225C249.07 225 250 227 250 227C250 227 250.93 225 255 225C262.18 225 268 230.82 268 238C268 248 250 262 250 262Z" fill="#F97316" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="about-section scroll-reveal">
+            <div class="container">
+                <div class="section-header text-center">
+                    <span class="section-tagline">About Our Foundation</span>
+                    <h2 class="section-title">Driven by Compassion, Guided by Action</h2>
+                    <div class="title-underline"></div>
+                </div>
+                
+                <div class="about-grid">
+                    <div class="about-info">
+                        <h3>Who We Are</h3>
+                        <p>
+                            Founded in <strong>2020 by Mr. Govind Shukla</strong> in Chhattisgarh, the <strong>InAmigos Foundation</strong> is a registered Section 8 non-profit organization. We operate with a simple yet powerful vision: to bridge the socio-economic gaps in our communities and uplift those in need through sustainable developmental initiatives.
+                        </p>
+                        <p>
+                            Our work is fully aligned with national progress indicators, focusing on vital pillars like digital education for kids, relief distributions, stray animal care, women's self-reliance, and local ecological sustainability.
+                        </p>
+                        <div class="about-points">
+                            <div class="point-item">
+                                <i class="fa-solid fa-users-line point-icon"></i>
+                                <div>
+                                    <h4>Community-First Mindset</h4>
+                                    <p>We work directly at the grassroots level to identify pressing community challenges.</p>
+                                </div>
+                            </div>
+                            <div class="point-item">
+                                <i class="fa-solid fa-seedling point-icon"></i>
+                                <div>
+                                    <h4>Sustainable Initiatives</h4>
+                                    <p>Our projects are designed to create lasting self-sufficiency, not just temporary relief.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="about-stats-container">
+                        <h3>Our Impact in Numbers</h3>
+                        <p class="stats-subtext">Every number represents a story of relief, learning, and growth across our targeted centers.</p>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-card" data-target="15000">
+                                <div class="stat-icon-wrapper icon-seva"><i class="fa-solid fa-bowl-food"></i></div>
+                                <h4 class="stat-number">0</h4>
+                                <p class="stat-label">Meals Served (Project Seva)</p>
+                            </div>
+                            <div class="stat-card" data-target="5000">
+                                <div class="stat-icon-wrapper icon-bachpan"><i class="fa-solid fa-graduation-cap"></i></div>
+                                <h4 class="stat-number">0</h4>
+                                <p class="stat-label">Children Educated (Bachpanshala)</p>
+                            </div>
+                            <div class="stat-card" data-target="1200">
+                                <div class="stat-icon-wrapper icon-jeev"><i class="fa-solid fa-paw"></i></div>
+                                <h4 class="stat-number">0</h4>
+                                <p class="stat-label">Animals Sheltered/Fed (Jeev)</p>
+                            </div>
+                            <div class="stat-card" data-target="2500">
+                                <div class="stat-icon-wrapper icon-udaan"><i class="fa-solid fa-person-dress"></i></div>
+                                <h4 class="stat-number">0</h4>
+                                <p class="stat-label">Women Empowered (Udaan)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ongoing Projects Section -->
+        <section id="projects" class="projects-section scroll-reveal">
+            <div class="container">
+                <div class="section-header text-center">
+                    <span class="section-tagline">What We Do</span>
+                    <h2 class="section-title">Our Ongoing Projects</h2>
+                    <div class="title-underline"></div>
+                    <p class="section-desc">
+                        We run structured projects targeting specific social and ecological needs. Explore our core verticals.
+                    </p>
+                </div>
+
+                <div class="projects-grid">
+                    <!-- Project 1: Seva -->
+                    <div class="project-card border-seva">
+                        <div class="project-header">
+                            <div class="project-icon-box bg-seva"><i class="fa-solid fa-hand-holding-heart"></i></div>
+                            <span class="project-badge tag-seva">Relief</span>
+                        </div>
+                        <h3 class="project-title">Project Seva</h3>
+                        <p class="project-summary">
+                            Providing essential food security, dry ration, and warm clothing to daily wage laborers, homeless shelters, and marginalized families.
+                        </p>
+                        <div class="project-impact-line">
+                            <strong>Core Objective:</strong> Zero Hunger & Basic Dignity
+                        </div>
+                        <button class="btn btn-outline btn-sm btn-project-detail" data-project="seva">Learn Impact Details</button>
+                    </div>
+
+                    <!-- Project 2: Bachpanshala -->
+                    <div class="project-card border-bachpan">
+                        <div class="project-header">
+                            <div class="project-icon-box bg-bachpan"><i class="fa-solid fa-book-open-reader"></i></div>
+                            <span class="project-badge tag-bachpan">Education</span>
+                        </div>
+                        <h3 class="project-title">Project Bachpanshala</h3>
+                        <p class="project-summary">
+                            Creating modern, vibrant community classrooms for underprivileged children. We teach foundational literacy, coding, life skills, and arts.
+                        </p>
+                        <div class="project-impact-line">
+                            <strong>Core Objective:</strong> Bridge the Digital Divide
+                        </div>
+                        <button class="btn btn-outline btn-sm btn-project-detail" data-project="bachpanshala">Learn Impact Details</button>
+                    </div>
+
+                    <!-- Project 3: Jeev -->
+                    <div class="project-card border-jeev">
+                        <div class="project-header">
+                            <div class="project-icon-box bg-jeev"><i class="fa-solid fa-dog"></i></div>
+                            <span class="project-badge tag-jeev">Animal Welfare</span>
+                        </div>
+                        <h3 class="project-title">Project Jeev</h3>
+                        <p class="project-summary">
+                            Protecting stray animals through daily feeding runs, emergency medical aid, reflective safety collar drives, and sterilization support.
+                        </p>
+                        <div class="project-impact-line">
+                            <strong>Core Objective:</strong> Humane Treatment of Strays
+                        </div>
+                        <button class="btn btn-outline btn-sm btn-project-detail" data-project="jeev">Learn Impact Details</button>
+                    </div>
+
+                    <!-- Project 4: Udaan -->
+                    <div class="project-card border-udaan">
+                        <div class="project-header">
+                            <div class="project-icon-box bg-udaan"><i class="fa-solid fa-venus"></i></div>
+                            <span class="project-badge tag-udaan">Empowerment</span>
+                        </div>
+                        <h3 class="project-title">Project Udaan</h3>
+                        <p class="project-summary">
+                            Uplifting women in rural and semi-urban localities via vocational skills, stitching/craft training, financial literacy, and menstrual hygiene drives.
+                        </p>
+                        <div class="project-impact-line">
+                            <strong>Core Objective:</strong> Economic & Health Independence
+                        </div>
+                        <button class="btn btn-outline btn-sm btn-project-detail" data-project="udaan">Learn Impact Details</button>
+                    </div>
+
+                    <!-- Project 5: Prakriti -->
+                    <div class="project-card border-prakriti">
+                        <div class="project-header">
+                            <div class="project-icon-box bg-prakriti"><i class="fa-solid fa-leaf"></i></div>
+                            <span class="project-badge tag-prakriti">Environment</span>
+                        </div>
+                        <h3 class="project-title">Project Prakriti</h3>
+                        <p class="project-summary">
+                            Restoring ecological balance by conducting urban tree plantation drives, water body cleanup programs, and plastic-reduction workshops.
+                        </p>
+                        <div class="project-impact-line">
+                            <strong>Core Objective:</strong> Ecological Conservation
+                        </div>
+                        <button class="btn btn-outline btn-sm btn-project-detail" data-project="prakriti">Learn Impact Details</button>
+                    </div>
+
+                    <!-- Project 6: Vikas -->
+                    <div class="project-card border-vikas">
+                        <div class="project-header">
+                            <div class="project-icon-box bg-vikas"><i class="fa-solid fa-briefcase"></i></div>
+                            <span class="project-badge tag-vikas">Employment</span>
+                        </div>
+                        <h3 class="project-title">Project Vikas</h3>
+                        <p class="project-summary">
+                            Bridging the gap between education and job-readiness through structured digital internships, resume critiques, and mentoring sessions.
+                        </p>
+                        <div class="project-impact-line">
+                            <strong>Core Objective:</strong> Youth Employability Skills
+                        </div>
+                        <button class="btn btn-outline btn-sm btn-project-detail" data-project="vikas">Learn Impact Details</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Impact Calculator Section -->
+        <section id="calculator" class="calculator-section scroll-reveal">
+            <div class="container">
+                <div class="calculator-card glass-panel">
+                    <div class="calculator-grid">
+                        <div class="calc-input-area">
+                            <span class="calc-tagline">Empower Through Support</span>
+                            <h2 class="calc-title">See Your Donation Impact</h2>
+                            <p class="calc-desc">
+                                We guarantee that 100% of public donations directly fund the ground-level purchases for our initiatives. Use our interactive slider to see how your contribution creates immediate change.
+                            </p>
+                            
+                            <div class="slider-container">
+                                <label for="donation-slider" class="slider-label">
+                                    <span>Select Contribution Amount:</span>
+                                    <span class="currency-display">₹<span id="slider-val-display">1000</span> INR</span>
+                                </label>
+                                <input type="range" min="200" max="10000" step="100" value="1000" class="donation-slider" id="donation-slider">
+                                <div class="slider-ticks">
+                                    <span>₹200</span>
+                                    <span>₹2,500</span>
+                                    <span>₹5,000</span>
+                                    <span>₹7,500</span>
+                                    <span>₹10,000</span>
+                                </div>
+                            </div>
+
+                            <div class="donation-presets">
+                                <button class="preset-btn" data-value="500">₹500</button>
+                                <button class="preset-btn active" data-value="1000">₹1000</button>
+                                <button class="preset-btn" data-value="2500">₹2500</button>
+                                <button class="preset-btn" data-value="5000">₹5000</button>
+                            </div>
+                        </div>
+
+                        <div class="calc-output-area">
+                            <div class="output-inner">
+                                <div class="impact-icon-circle" id="impact-icon">
+                                    <i class="fa-solid fa-graduation-cap"></i>
+                                </div>
+                                <h3 class="impact-headline" id="impact-title">Project Bachpanshala</h3>
+                                <p class="impact-numbers-highlight" id="impact-stat">Supplies school kits for 2 children</p>
+                                <p class="impact-long-desc" id="impact-text">
+                                    Your support buys comprehensive learning packages containing notebooks, backpacks, pencil boxes, and basic reading guides for children attending our weekly street learning centers.
+                                </p>
+                                <div class="calc-actions">
+                                    <button class="btn btn-primary btn-full-width" id="donate-submit-btn"><i class="fa-solid fa-heart-circle-check"></i> Support This Impact</button>
+                                </div>
+                                <span class="tax-saving-badge"><i class="fa-solid fa-percent"></i> Tax Exempted under Sec 80G</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gallery Section -->
+        <section id="gallery" class="gallery-section scroll-reveal">
+            <div class="container">
+                <div class="section-header text-center">
+                    <span class="section-tagline">Our Work In Action</span>
+                    <h2 class="section-title">Visual Highlights Gallery</h2>
+                    <div class="title-underline"></div>
+                    <p class="section-desc">
+                        Glimpses of our regular distribution runs, learning centers, stray animal feeding, and eco drives.
+                    </p>
+                </div>
+
+                <div class="gallery-filter-tabs">
+                    <button class="filter-tab active" data-filter="all">All</button>
+                    <button class="filter-tab" data-filter="education">Education</button>
+                    <button class="filter-tab" data-filter="relief">Relief</button>
+                    <button class="filter-tab" data-filter="environment">Environment</button>
+                    <button class="filter-tab" data-filter="animals">Animals</button>
+                </div>
+
+                <div class="gallery-grid" id="gallery-grid">
+                    <!-- Gallery Item 1 -->
+                    <div class="gallery-card" data-category="education">
+                        <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=600&auto=format&fit=crop" alt="Children studying in outdoor classroom - InAmigos Bachpanshala" loading="lazy">
+                        <div class="gallery-overlay">
+                            <div class="overlay-content">
+                                <span class="gallery-category">Bachpanshala</span>
+                                <h4 class="gallery-title">Street Study Session</h4>
+                                <p class="gallery-caption">Weekly foundation math and language tutoring classes.</p>
+                                <button class="btn-gallery-zoom"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gallery Item 2 -->
+                    <div class="gallery-card" data-category="relief">
+                        <img src="https://images.unsplash.com/photo-1593113598332-cd288d649433?q=80&w=600&auto=format&fit=crop" alt="Ration kits preparation - Project Seva" loading="lazy">
+                        <div class="gallery-overlay">
+                            <div class="overlay-content">
+                                <span class="gallery-category">Project Seva</span>
+                                <h4 class="gallery-title">Ration Distribution</h4>
+                                <p class="gallery-caption">Packaging dry ration kits for daily wager colonies.</p>
+                                <button class="btn-gallery-zoom"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gallery Item 3 -->
+                    <div class="gallery-card" data-category="animals">
+                        <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=600&auto=format&fit=crop" alt="Stray dog feeding drive - Project Jeev" loading="lazy">
+                        <div class="gallery-overlay">
+                            <div class="overlay-content">
+                                <span class="gallery-category">Project Jeev</span>
+                                <h4 class="gallery-title">Stray Dog Feeding</h4>
+                                <p class="gallery-caption">Daily fresh meal distribution to homeless dogs.</p>
+                                <button class="btn-gallery-zoom"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gallery Item 4 -->
+                    <div class="gallery-card" data-category="environment">
+                        <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=600&auto=format&fit=crop" alt="Planting saplings in school premises - Project Prakriti" loading="lazy">
+                        <div class="gallery-overlay">
+                            <div class="overlay-content">
+                                <span class="gallery-category">Project Prakriti</span>
+                                <h4 class="gallery-title">Afforestation Drive</h4>
+                                <p class="gallery-caption">Planting native trees to increase urban green cover.</p>
+                                <button class="btn-gallery-zoom"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gallery Item 5 -->
+                    <div class="gallery-card" data-category="education">
+                        <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=600&auto=format&fit=crop" alt="Digital literacy and drawing activity - InAmigos Foundation" loading="lazy">
+                        <div class="gallery-overlay">
+                            <div class="overlay-content">
+                                <span class="gallery-category">Bachpanshala</span>
+                                <h4 class="gallery-title">Creative Workshop</h4>
+                                <p class="gallery-caption">Nurturing artistic skills and computer literacy.</p>
+                                <button class="btn-gallery-zoom"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gallery Item 6 -->
+                    <div class="gallery-card" data-category="relief">
+                        <img src="https://images.unsplash.com/photo-1541802645635-11f2286a74fb?q=80&w=600&auto=format&fit=crop" alt="Winter clothes drive - InAmigos Foundation" loading="lazy">
+                        <div class="gallery-overlay">
+                            <div class="overlay-content">
+                                <span class="gallery-category">Project Seva</span>
+                                <h4 class="gallery-title">Blanket Relief Drive</h4>
+                                <p class="gallery-caption">Distributing blankets to pavement dwellers during winter peak.</p>
+                                <button class="btn-gallery-zoom"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Volunteer Registration / Contact Section -->
+        <section id="volunteer" class="volunteer-section scroll-reveal">
+            <div class="container">
+                <div class="volunteer-grid">
+                    <div class="volunteer-info-panel">
+                        <span class="vol-tag">Be a Catalyst for Change</span>
+                        <h2>Join the #InAmigos Force</h2>
+                        <p class="vol-intro">
+                            Our projects run on the passion, time, and skills of dedicated change-makers. Whether you are a student, a designer, a teacher, a business professional, or an animal lover, there is a place for you at InAmigos.
+                        </p>
+                        
+                        <div class="volunteer-perks">
+                            <div class="perk-item">
+                                <i class="fa-solid fa-certificate perk-icon"></i>
+                                <div>
+                                    <h4>Internship & Volunteer Certification</h4>
+                                    <p>We provide authorized certificates of appreciation and completion letters for job portfolios.</p>
+                                </div>
+                            </div>
+                            <div class="perk-item">
+                                <i class="fa-solid fa-network-wired perk-icon"></i>
+                                <div>
+                                    <h4>Leadership Growth</h4>
+                                    <p>Lead local projects, manage coordinate teams, and build solid communication and organization skills.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="volunteer-banner-container">
+                            <!-- Premium stock image representing unified volunteers -->
+                            <img src="https://images.unsplash.com/photo-1559027615-cd4487df3496?q=80&w=600&auto=format&fit=crop" alt="InAmigos Volunteers Standing Together" class="volunteer-action-img">
+                        </div>
+                    </div>
+
+                    <div class="volunteer-form-panel">
+                        <div class="form-card glass-panel" id="volunteer-form-wrapper">
+                            <h3>Apply to Volunteer / Intern</h3>
+                            <p class="form-subtitle">Fill up this application, and our coordinator team will get in touch with you within 48 hours.</p>
+                            
+                            <form id="volunteer-form" novalidate>
+                                <div class="form-group">
+                                    <label for="vol-name">Full Name <span class="required">*</span></label>
+                                    <input type="text" id="vol-name" name="name" placeholder="John Doe" required>
+                                    <span class="error-msg" id="name-error">Please enter your full name.</span>
+                                </div>
+
+                                <div class="form-group-row">
+                                    <div class="form-group">
+                                        <label for="vol-email">Email Address <span class="required">*</span></label>
+                                        <input type="email" id="vol-email" name="email" placeholder="john@example.com" required>
+                                        <span class="error-msg" id="email-error">Please enter a valid email.</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="vol-phone">Phone Number <span class="required">*</span></label>
+                                        <input type="tel" id="vol-phone" name="phone" placeholder="9876543210" required>
+                                        <span class="error-msg" id="phone-error">Please enter a valid 10-digit number.</span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="vol-project">Core Project of Interest <span class="required">*</span></label>
+                                    <select id="vol-project" name="project" required>
+                                        <option value="" disabled selected>Select a project</option>
+                                        <option value="seva">Project Seva (Relief & Food)</option>
+                                        <option value="bachpanshala">Project Bachpanshala (Education)</option>
+                                        <option value="jeev">Project Jeev (Animal Welfare)</option>
+                                        <option value="udaan">Project Udaan (Women's Self-reliance)</option>
+                                        <option value="prakriti">Project Prakriti (Environment)</option>
+                                        <option value="vikas">Project Vikas (Skill Internships)</option>
+                                    </select>
+                                    <span class="error-msg" id="project-error">Please select a project.</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="vol-role">Preferred Involvement Mode <span class="required">*</span></label>
+                                    <div class="radio-group">
+                                        <label class="radio-label">
+                                            <input type="radio" name="involvement" value="field" checked>
+                                            <span>On-Field Volunteer</span>
+                                        </label>
+                                        <label class="radio-label">
+                                            <input type="radio" name="involvement" value="virtual">
+                                            <span>Virtual Intern (Writing/Design)</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="vol-message">Why do you want to join InAmigos? <span class="required">*</span></label>
+                                    <textarea id="vol-message" name="message" rows="3" placeholder="Briefly write about your motivation or relevant skills..." required></textarea>
+                                    <span class="error-msg" id="message-error">Please share a brief motivation.</span>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-full-width" id="form-submit-btn">
+                                    <span>Submit Application</span> <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Newsletter Subscription Section -->
+        <section class="newsletter-section">
+            <div class="container">
+                <div class="newsletter-inner">
+                    <div class="newsletter-text">
+                        <h3>📬 Stay Connected with InAmigos</h3>
+                        <p>Get updates on campaigns, drives, and how your support is creating change.</p>
+                    </div>
+                    <div class="newsletter-wrap">
+                        <input type="email" class="newsletter-input" id="newsletter-email" placeholder="Enter your email address…">
+                        <button class="btn btn-primary" id="newsletter-btn" onclick="subscribeNewsletter(document.getElementById('newsletter-email').value, this)">
+                            <i class="fa-solid fa-bell"></i> Subscribe
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="logo">
+                    <svg width="30" height="30" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="25" cy="25" r="23" stroke="#0D9488" stroke-width="3"/>
+                        <path d="M16 28V16H20V28H16ZM22 28V20H26V28H22ZM28 28V23H32V28H28ZM34 28V16H38V28H34ZM16 34H38V37H16V34Z" fill="#0D9488"/>
+                    </svg>
+                    <span class="logo-text">InAmigos<span class="logo-accent">.</span></span>
+                </div>
+                <p class="footer-mission">
+                    Creating an inclusive, compassionate, and self-reliant society through structured community work.
+                </p>
+                <div class="footer-reg-details">
+                    <div><strong>Govt Registration:</strong> Section 8 Non-Profit</div>
+                    <div><strong>NITI Aayog Unique ID:</strong> Registered</div>
+                    <div><strong>Tax Benefits:</strong> Section 80G & 12A Approved</div>
+                </div>
+            </div>
+
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#projects">Ongoing Projects</a></li>
+                    <li><a href="#calculator">Impact Calculator</a></li>
+                    <li><a href="#gallery">Gallery Highlights</a></li>
+                    <li><a href="#volunteer">Join the Force</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-contact">
+                <h4>Connect With Us</h4>
+                <p><i class="fa-solid fa-map-location-dot"></i> Chhattisgarh, India</p>
+                <p><i class="fa-solid fa-envelope"></i> contact@inamigosfoundation.org.in</p>
+                <p><i class="fa-solid fa-phone"></i> +91 88892 61509</p>
+                
+                <div class="footer-social-icons">
+                    <a href="https://instagram.com/inamigos?utm_medium=copy_link" target="_blank" rel="noopener" aria-label="InAmigos Instagram Page" class="social-icon-link s-instagram">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a href="https://www.facebook.com/109800320841732/posts/289306342891128/" target="_blank" rel="noopener" aria-label="InAmigos Facebook Page" class="social-icon-link s-facebook">
+                        <i class="fa-brands fa-facebook-f"></i>
+                    </a>
+                    <a href="https://www.linkedin.com/company/inamigos-foundation" target="_blank" rel="noopener" aria-label="InAmigos LinkedIn Page" class="social-icon-link s-linkedin">
+                        <i class="fa-brands fa-linkedin-in"></i>
+                    </a>
+                    <a href="https://twitter.com/InamigosF?s=08" target="_blank" rel="noopener" aria-label="InAmigos Twitter Page" class="social-icon-link s-twitter">
+                        <i class="fa-brands fa-x-twitter"></i>
+                    </a>
+                    <a href="https://youtube.com/@inamigosfoundation4296" target="_blank" rel="noopener" aria-label="InAmigos YouTube Channel" class="social-icon-link s-youtube">
+                        <i class="fa-brands fa-youtube"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom text-center">
+            <p>&copy; 2026 InAmigos Foundation. All Rights Reserved. | Registered Section 8 NGO in India. | <a href="/admin" target="_blank" style="color:var(--accent);text-decoration:none;">Admin Panel</a></p>
+        </div>
+    </footer>
+
+    <!-- Interactive Project Modal Overlay System -->
+    <div class="modal-backdrop" id="project-modal-backdrop" aria-hidden="true" role="dialog">
+        <div class="modal-content glass-panel">
+            <button class="modal-close-btn" id="modal-close-btn" aria-label="Close details modal">&times;</button>
+            <div class="modal-body" id="modal-body-content">
+                <!-- Content will be dynamically populated by Javascript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Lightbox Overlay for Gallery -->
+    <div class="lightbox-backdrop" id="lightbox-backdrop" aria-hidden="true" role="dialog">
+        <div class="lightbox-wrapper">
+            <button class="lightbox-close-btn" id="lightbox-close-btn" aria-label="Close full size image">&times;</button>
+            <img src="" alt="" class="lightbox-image" id="lightbox-image">
+            <div class="lightbox-caption" id="lightbox-caption"></div>
+        </div>
+    </div>
+
+    <!-- Script File -->
+    <script src="app.js" defer></script>
+</body>
+</html>

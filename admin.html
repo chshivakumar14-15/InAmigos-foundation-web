@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InAmigos Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary:#0d9488; --primary-dim:rgba(13,148,136,0.15);
+      --accent:#f97316;  --accent-dim:rgba(249,115,22,0.15);
+      --blue:#3b82f6;    --pink:#ec4899; --green:#10b981;
+      --purple:#8b5cf6;  --danger:#ef4444;
+      --bg:#0f172a; --bg2:#1a2540; --bg3:#1e293b;
+      --border:rgba(255,255,255,0.07);
+      --text:#f1f5f9; --text2:#94a3b8; --text3:#64748b;
+      --font:'Inter',sans-serif; --heading:'Outfit',sans-serif;
+      --radius:14px; --radius-sm:8px;
+      --shadow:0 8px 32px rgba(0,0,0,0.4);
+    }
+    body { font-family:var(--font); background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+
+    /* SIDEBAR */
+    .sidebar {
+      position:fixed; left:0; top:0; bottom:0; width:240px;
+      background:var(--bg2); border-right:1px solid var(--border);
+      display:flex; flex-direction:column; z-index:100;
+      transition:transform 0.3s ease;
+    }
+    .sidebar-logo { padding:22px 20px 16px; border-bottom:1px solid var(--border); }
+    .sidebar-logo .logo-row { display:flex; align-items:center; gap:10px; }
+    .sidebar-logo .logo-text { font-family:var(--heading); font-weight:800; font-size:1.2rem; }
+    .sidebar-logo .logo-accent { color:var(--accent); }
+    .admin-badge {
+      font-size:0.62rem; font-weight:700; letter-spacing:1px;
+      color:var(--primary); background:var(--primary-dim);
+      border:1px solid rgba(13,148,136,0.3);
+      padding:2px 8px; border-radius:100px; margin-top:5px; display:inline-block;
+    }
+    .sidebar-nav { flex:1; padding:14px 12px; overflow-y:auto; }
+    .nav-label { font-size:0.63rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--text3); padding:0 8px; margin:14px 0 5px; }
+    .nav-item {
+      display:flex; align-items:center; gap:10px;
+      padding:10px 12px; border-radius:var(--radius-sm); cursor:pointer;
+      color:var(--text2); font-size:0.88rem; font-weight:500;
+      transition:all 0.2s; margin-bottom:2px;
+      border:none; background:none; width:100%; text-align:left;
+    }
+    .nav-item:hover { background:rgba(255,255,255,0.05); color:var(--text); }
+    .nav-item.active { background:var(--primary-dim); color:var(--primary); }
+    .nav-item i { width:16px; text-align:center; font-size:0.83rem; }
+    .nav-badge {
+      margin-left:auto; font-size:0.7rem; font-weight:700;
+      background:var(--primary); color:#fff;
+      padding:1px 7px; border-radius:100px; min-width:20px; text-align:center;
+    }
+    .sidebar-footer { padding:14px 12px; border-top:1px solid var(--border); }
+    .sidebar-footer a {
+      display:flex; align-items:center; gap:10px;
+      padding:9px 12px; border-radius:var(--radius-sm);
+      color:var(--text2); font-size:0.85rem; text-decoration:none; transition:all 0.2s;
+    }
+    .sidebar-footer a:hover { background:rgba(255,255,255,0.05); color:var(--text); }
+
+    /* MAIN */
+    .main { margin-left:240px; min-height:100vh; display:flex; flex-direction:column; }
+
+    /* TOPBAR */
+    .topbar {
+      position:sticky; top:0;
+      background:rgba(15,23,42,0.92); backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--border);
+      padding:13px 28px;
+      display:flex; align-items:center; justify-content:space-between; z-index:50;
+    }
+    .topbar-left { display:flex; align-items:center; gap:12px; }
+    .topbar-left h1 { font-family:var(--heading); font-size:1.2rem; font-weight:700; }
+    .topbar-left p  { color:var(--text3); font-size:0.8rem; margin-top:1px; }
+    .topbar-right   { display:flex; align-items:center; gap:14px; }
+    .refresh-btn {
+      display:flex; align-items:center; gap:6px;
+      background:var(--primary-dim); color:var(--primary);
+      border:1px solid rgba(13,148,136,0.3);
+      padding:8px 16px; border-radius:100px;
+      font-size:0.82rem; font-weight:600; cursor:pointer;
+      transition:all 0.2s; font-family:var(--font);
+    }
+    .refresh-btn:hover { background:var(--primary); color:#fff; }
+    .refresh-btn.spinning i { animation:spin 0.8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .live-indicator { display:flex; align-items:center; gap:6px; }
+    .live-dot { width:8px; height:8px; border-radius:50%; background:var(--green); animation:pulse-dot 2s infinite; }
+    @keyframes pulse-dot { 0%{box-shadow:0 0 0 0 rgba(16,185,129,.4)} 70%{box-shadow:0 0 0 6px rgba(16,185,129,0)} 100%{box-shadow:0 0 0 0 rgba(16,185,129,0)} }
+    .live-text { font-size:0.78rem; color:var(--green); font-weight:600; }
+    .hamburger { display:none; background:none; border:none; color:var(--text); font-size:1.2rem; cursor:pointer; padding:4px; }
+
+    /* CONTENT */
+    .content { padding:26px; flex:1; }
+
+    /* TAB SECTIONS */
+    .tab-section { display:none; }
+    .tab-section.active { display:block; }
+
+    /* KPI GRID */
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:26px; }
+    .kpi-card {
+      background:var(--bg2); border:1px solid var(--border);
+      border-radius:var(--radius); padding:20px;
+      position:relative; overflow:hidden;
+      transition:transform 0.2s, box-shadow 0.2s;
+    }
+    .kpi-card:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
+    .kpi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+    .kpi-card.c-teal::before   { background:linear-gradient(90deg,#0d9488,#0ea5e9); }
+    .kpi-card.c-orange::before { background:linear-gradient(90deg,#f97316,#fbbf24); }
+    .kpi-card.c-blue::before   { background:linear-gradient(90deg,#3b82f6,#8b5cf6); }
+    .kpi-card.c-green::before  { background:linear-gradient(90deg,#10b981,#0d9488); }
+    .kpi-card.c-pink::before   { background:linear-gradient(90deg,#ec4899,#f97316); }
+    .kpi-card.c-purple::before { background:linear-gradient(90deg,#8b5cf6,#3b82f6); }
+    .kpi-label { font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:.8px; color:var(--text3); margin-bottom:8px; }
+    .kpi-value { font-family:var(--heading); font-size:2rem; font-weight:800; line-height:1; }
+    .c-teal   .kpi-value { color:#0d9488; }
+    .c-orange .kpi-value { color:#f97316; }
+    .c-blue   .kpi-value { color:#3b82f6; }
+    .c-green  .kpi-value { color:#10b981; }
+    .c-pink   .kpi-value { color:#ec4899; }
+    .c-purple .kpi-value { color:#8b5cf6; }
+    .kpi-sub  { font-size:0.75rem; color:var(--text3); margin-top:6px; }
+    .kpi-icon { position:absolute; right:16px; top:14px; font-size:1.4rem; opacity:.1; }
+
+    /* SECTION HEADING */
+    .sec-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
+    .sec-head h2 { font-family:var(--heading); font-size:1.05rem; font-weight:700; }
+    .sec-head p  { color:var(--text3); font-size:0.78rem; margin-top:2px; }
+    .count-pill { font-size:0.75rem; font-weight:700; background:var(--bg3); border:1px solid var(--border); padding:4px 12px; border-radius:100px; color:var(--text2); }
+
+    /* IMPACT STATS */
+    .impact-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:26px; }
+    .impact-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:18px; display:flex; align-items:center; gap:14px; }
+    .impact-icon { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0; }
+    .impact-val  { font-family:var(--heading); font-size:1.45rem; font-weight:800; }
+    .impact-lbl  { font-size:0.75rem; color:var(--text3); margin-top:2px; }
+
+    /* TABLE WRAPPER */
+    .table-wrapper { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; margin-bottom:26px; }
+    .table-toolbar { padding:12px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .search-input {
+      background:var(--bg3); border:1px solid var(--border); color:var(--text);
+      font-family:var(--font); font-size:0.85rem; padding:8px 14px;
+      border-radius:var(--radius-sm); outline:none; transition:border .2s; flex:1; min-width:180px;
+    }
+    .search-input:focus { border-color:var(--primary); }
+    .search-input::placeholder { color:var(--text3); }
+    .table-scroll { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; }
+    thead tr { background:rgba(255,255,255,0.025); }
+    th { padding:11px 14px; text-align:left; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--text3); border-bottom:1px solid var(--border); white-space:nowrap; }
+    td { padding:11px 14px; font-size:0.83rem; color:var(--text2); border-bottom:1px solid rgba(255,255,255,0.035); vertical-align:middle; }
+    tr:last-child td { border-bottom:none; }
+    tr:hover td { background:rgba(255,255,255,0.018); }
+    .td-name  { color:var(--text); font-weight:600; font-size:0.88rem; }
+    .td-meta  { font-size:0.75rem; color:var(--text3); margin-top:1px; }
+    .td-msg   { max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .tag { display:inline-flex; align-items:center; font-size:0.7rem; font-weight:700; text-transform:capitalize; padding:3px 9px; border-radius:100px; }
+    .tag-seva      { background:rgba(13,148,136,.15);  color:#0d9488; }
+    .tag-bachpanshala { background:rgba(59,130,246,.15); color:#3b82f6; }
+    .tag-jeev      { background:rgba(249,115,22,.15);  color:#f97316; }
+    .tag-udaan     { background:rgba(236,72,153,.15);  color:#ec4899; }
+    .tag-prakriti  { background:rgba(16,185,129,.15);  color:#10b981; }
+    .tag-vikas     { background:rgba(139,92,246,.15);  color:#8b5cf6; }
+    .tag-general   { background:rgba(148,163,184,.15); color:#94a3b8; }
+    .tag-field     { background:rgba(13,148,136,.15);  color:#0d9488; }
+    .tag-virtual   { background:rgba(139,92,246,.15);  color:#8b5cf6; }
+    .tag-pending   { background:rgba(249,115,22,.15);  color:#f97316; }
+    .tag-approved  { background:rgba(16,185,129,.15);  color:#10b981; }
+    .tag-amount    { background:var(--primary-dim); color:var(--primary); }
+    .empty-row { text-align:center; padding:40px 20px !important; color:var(--text3); }
+    .empty-row i { font-size:1.6rem; display:block; margin-bottom:8px; opacity:.4; }
+    .empty-row p { font-size:0.82rem; }
+
+    /* CHARTS */
+    .charts-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:26px; }
+    .chart-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:20px; }
+    .chart-card h3 { font-family:var(--heading); font-size:0.92rem; font-weight:700; margin-bottom:16px; }
+    .bar-chart { display:flex; flex-direction:column; gap:11px; }
+    .bar-row { display:flex; align-items:center; gap:10px; }
+    .bar-lbl  { font-size:0.75rem; font-weight:600; width:96px; flex-shrink:0; color:var(--text2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .bar-track { flex:1; background:var(--bg3); border-radius:100px; height:9px; overflow:hidden; }
+    .bar-fill  { height:100%; border-radius:100px; transition:width 1s cubic-bezier(0.4,0,0.2,1); }
+    .bar-count { font-size:0.75rem; font-weight:700; width:46px; text-align:right; }
+    .no-chart-data { font-size:0.82rem; color:var(--text3); padding:8px 0; }
+
+    /* LIKES GRID */
+    .likes-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:12px; margin-bottom:26px; }
+    .like-card { background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius-sm); padding:16px; text-align:center; }
+    .like-card .proj-name { font-size:0.75rem; font-weight:700; color:var(--text2); margin-bottom:5px; }
+    .like-card .like-num  { font-family:var(--heading); font-size:1.9rem; font-weight:800; color:var(--danger); }
+    .like-card .like-ico  { font-size:0.95rem; color:var(--danger); margin-bottom:3px; }
+
+    /* LOADING OVERLAY */
+    .loading-overlay {
+      position:fixed; inset:0; background:var(--bg);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      z-index:9999; transition:opacity 0.4s;
+    }
+    .loading-overlay.hidden { opacity:0; pointer-events:none; }
+    .loading-logo { font-family:var(--heading); font-size:2rem; font-weight:800; margin-bottom:16px; }
+    .loading-logo span { color:var(--primary); }
+    .loading-spinner { width:38px; height:38px; border:3px solid var(--border); border-top-color:var(--primary); border-radius:50%; animation:spin .8s linear infinite; }
+    .loading-text { font-size:0.8rem; color:var(--text3); margin-top:10px; }
+
+    /* ERROR OVERLAY */
+    .error-banner {
+      background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25);
+      color:#fca5a5; border-radius:var(--radius-sm);
+      padding:14px 18px; margin-bottom:20px;
+      display:none; align-items:center; gap:10px; font-size:0.88rem;
+    }
+    .error-banner.show { display:flex; }
+
+    /* TOAST */
+    #toast-container { position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:8px; }
+
+    /* EXPORT BTN */
+    .export-btn {
+      display:flex; align-items:center; gap:6px;
+      background:var(--bg3); border:1px solid var(--border); color:var(--text2);
+      padding:7px 13px; border-radius:var(--radius-sm); font-size:0.78rem; cursor:pointer;
+      transition:all 0.2s; font-family:var(--font); white-space:nowrap;
+    }
+    .export-btn:hover { background:var(--primary-dim); color:var(--primary); border-color:rgba(13,148,136,.3); }
+
+    /* SIDEBAR OVERLAY MOBILE */
+    .sidebar-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:99; }
+    .sidebar-overlay.show { display:block; }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width:5px; height:5px; }
+    ::-webkit-scrollbar-thumb { background:rgba(255,255,255,.08); border-radius:3px; }
+
+    /* RESPONSIVE */
+    @media(max-width:960px) {
+      .sidebar { transform:translateX(-100%); }
+      .sidebar.open { transform:translateX(0); }
+      .main { margin-left:0; }
+      .hamburger { display:block; }
+      .charts-grid { grid-template-columns:1fr; }
+      .kpi-grid { grid-template-columns:repeat(2,1fr); }
+      .content { padding:14px; }
+      .topbar { padding:11px 14px; }
+    }
+    @media(max-width:480px) { .kpi-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="loading-logo">In<span>Amigos</span>.</div>
+  <div class="loading-spinner"></div>
+  <p class="loading-text">Connecting to database…</p>
+</div>
+
+<!-- Mobile Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-row">
+      <svg width="30" height="30" viewBox="0 0 50 50" fill="none">
+        <circle cx="25" cy="25" r="23" stroke="#0D9488" stroke-width="3"/>
+        <path d="M16 28V16H20V28H16ZM22 28V20H26V28H22ZM28 28V23H32V28H28ZM34 28V16H38V28H34ZM16 34H38V37H16V34Z" fill="#0D9488"/>
+      </svg>
+      <div>
+        <div class="logo-text">InAmigos<span class="logo-accent">.</span></div>
+        <span class="admin-badge">ADMIN PANEL</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Overview</div>
+    <button class="nav-item active" id="nav-overview" onclick="showTab('overview',this)">
+      <i class="fa-solid fa-gauge"></i> Dashboard
+    </button>
+    <button class="nav-item" id="nav-analytics" onclick="showTab('analytics',this)">
+      <i class="fa-solid fa-chart-bar"></i> Analytics
+    </button>
+
+    <div class="nav-label">Data Management</div>
+    <button class="nav-item" id="nav-volunteers" onclick="showTab('volunteers',this)">
+      <i class="fa-solid fa-hands-helping"></i> Volunteers
+      <span class="nav-badge" id="badge-vol">0</span>
+    </button>
+    <button class="nav-item" id="nav-donations" onclick="showTab('donations',this)">
+      <i class="fa-solid fa-indian-rupee-sign"></i> Donations
+      <span class="nav-badge" id="badge-don">0</span>
+    </button>
+    <button class="nav-item" id="nav-contacts" onclick="showTab('contacts',this)">
+      <i class="fa-solid fa-envelope"></i> Messages
+      <span class="nav-badge" id="badge-msg">0</span>
+    </button>
+    <button class="nav-item" id="nav-engagement" onclick="showTab('engagement',this)">
+      <i class="fa-solid fa-heart"></i> Engagement
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="/" target="_blank"><i class="fa-solid fa-globe"></i> View Live Website</a>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+      <div>
+        <h1 id="page-title">Dashboard Overview</h1>
+        <p id="page-sub">Real-time data · InAmigos Foundation</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="live-indicator">
+        <div class="live-dot"></div>
+        <span class="live-text">LIVE</span>
+      </div>
+      <button class="refresh-btn" id="refresh-btn" onclick="loadAllData()">
+        <i class="fa-solid fa-rotate-right"></i> Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- Error banner (shown if API unreachable) -->
+    <div class="error-banner" id="error-banner">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span id="error-text">Could not connect to server. Make sure the Node.js server is running on port 3000.</span>
+    </div>
+
+    <!-- ═══════════ OVERVIEW TAB ═══════════ -->
+    <div class="tab-section active" id="tab-overview">
+
+      <div class="kpi-grid">
+        <div class="kpi-card c-teal">
+          <i class="kpi-icon fa-solid fa-hands-helping"></i>
+          <div class="kpi-label">Volunteer Applications</div>
+          <div class="kpi-value" id="kpi-vol">—</div>
+          <div class="kpi-sub">Total applicants registered</div>
+        </div>
+        <div class="kpi-card c-orange">
+          <i class="kpi-icon fa-solid fa-indian-rupee-sign"></i>
+          <div class="kpi-label">Donation Interest (₹)</div>
+          <div class="kpi-value" id="kpi-don">—</div>
+          <div class="kpi-sub">Total pledged amount</div>
+        </div>
+        <div class="kpi-card c-blue">
+          <i class="kpi-icon fa-solid fa-bell"></i>
+          <div class="kpi-label">Newsletter Subscribers</div>
+          <div class="kpi-value" id="kpi-sub">—</div>
+          <div class="kpi-sub">Active email subscribers</div>
+        </div>
+        <div class="kpi-card c-green">
+          <i class="kpi-icon fa-solid fa-comments"></i>
+          <div class="kpi-label">Community Comments</div>
+          <div class="kpi-value" id="kpi-com">—</div>
+          <div class="kpi-sub">Across all projects</div>
+        </div>
+        <div class="kpi-card c-pink">
+          <i class="kpi-icon fa-solid fa-heart"></i>
+          <div class="kpi-label">Total Project Likes</div>
+          <div class="kpi-value" id="kpi-lik">—</div>
+          <div class="kpi-sub">Cumulative project likes</div>
+        </div>
+        <div class="kpi-card c-purple">
+          <i class="kpi-icon fa-solid fa-envelope"></i>
+          <div class="kpi-label">Contact Messages</div>
+          <div class="kpi-value" id="kpi-msg">—</div>
+          <div class="kpi-sub">Total enquiries received</div>
+        </div>
+      </div>
+
+      <!-- Impact Stats Row -->
+      <div class="sec-head"><div><h2>Live Impact Statistics</h2><p>Auto-updated from project activity on the ground</p></div></div>
+      <div class="impact-grid" id="impact-grid">
+        <div class="impact-card">
+          <div class="impact-icon" style="background:rgba(13,148,136,.15);color:#0d9488;"><i class="fa-solid fa-bowl-food"></i></div>
+          <div><div class="impact-val" style="color:#0d9488;" id="stat-meals">—</div><div class="impact-lbl">Meals Served · Project Seva</div></div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-icon" style="background:rgba(59,130,246,.15);color:#3b82f6;"><i class="fa-solid fa-graduation-cap"></i></div>
+          <div><div class="impact-val" style="color:#3b82f6;" id="stat-kids">—</div><div class="impact-lbl">Children Educated · Bachpanshala</div></div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-icon" style="background:rgba(249,115,22,.15);color:#f97316;"><i class="fa-solid fa-paw"></i></div>
+          <div><div class="impact-val" style="color:#f97316;" id="stat-ani">—</div><div class="impact-lbl">Animals Helped · Project Jeev</div></div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-icon" style="background:rgba(236,72,153,.15);color:#ec4899;"><i class="fa-solid fa-person-dress"></i></div>
+          <div><div class="impact-val" style="color:#ec4899;" id="stat-women">—</div><div class="impact-lbl">Women Empowered · Udaan</div></div>
+        </div>
+      </div>
+
+      <!-- Recent Volunteer Applications -->
+      <div class="sec-head">
+        <div><h2>Recent Volunteer Applications</h2><p>Latest 5 submissions</p></div>
+        <button class="export-btn" onclick="showTab('volunteers', document.getElementById('nav-volunteers'))">
+          View All <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+      <div class="table-wrapper">
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th>Name &amp; Email</th><th>Project</th><th>Mode</th><th>Applied On</th>
+            </tr></thead>
+            <tbody id="recent-vol-tbody">
+              <tr><td colspan="4" class="empty-row"><i class="fa-solid fa-circle-notch fa-spin"></i><p>Loading…</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Donations -->
+      <div class="sec-head">
+        <div><h2>Recent Donation Interests</h2><p>Latest 5 pledges</p></div>
+        <button class="export-btn" onclick="showTab('donations', document.getElementById('nav-donations'))">
+          View All <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+      <div class="table-wrapper">
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th>Supporter</th><th>Amount</th><th>Project</th><th>Date</th>
+            </tr></thead>
+            <tbody id="recent-don-tbody">
+              <tr><td colspan="4" class="empty-row"><i class="fa-solid fa-circle-notch fa-spin"></i><p>Loading…</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ANALYTICS TAB ═══════════ -->
+    <div class="tab-section" id="tab-analytics">
+      <div class="sec-head" style="margin-bottom:20px;"><div><h2>Project Analytics</h2><p>Visual breakdown of all engagement data</p></div></div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3><i class="fa-solid fa-hands-helping" style="color:var(--primary);margin-right:7px;"></i>Volunteers by Project</h3>
+          <div class="bar-chart" id="chart-vol"></div>
+        </div>
+        <div class="chart-card">
+          <h3><i class="fa-solid fa-indian-rupee-sign" style="color:var(--accent);margin-right:7px;"></i>Donations by Project</h3>
+          <div class="bar-chart" id="chart-don"></div>
+        </div>
+        <div class="chart-card">
+          <h3><i class="fa-solid fa-heart" style="color:var(--danger);margin-right:7px;"></i>Likes Leaderboard</h3>
+          <div class="bar-chart" id="chart-lik"></div>
+        </div>
+        <div class="chart-card">
+          <h3><i class="fa-solid fa-user-group" style="color:var(--blue);margin-right:7px;"></i>Volunteer Mode Split</h3>
+          <div class="bar-chart" id="chart-mode"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ VOLUNTEERS TAB ═══════════ -->
+    <div class="tab-section" id="tab-volunteers">
+      <div class="sec-head">
+        <div><h2>Volunteer Applications</h2><p>All submitted applications with full details</p></div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span class="count-pill" id="pill-vol">0 total</span>
+          <button class="export-btn" onclick="exportCSV('volunteers')"><i class="fa-solid fa-download"></i> Export CSV</button>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <div class="table-toolbar">
+          <input type="text" class="search-input" placeholder="Search by name, email, project, mode…" oninput="filterTable('vol-tbody', this.value)">
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th>#</th><th>Name</th><th>Email</th><th>Phone</th>
+              <th>Project</th><th>Mode</th><th>Motivation</th><th>Applied On</th>
+            </tr></thead>
+            <tbody id="vol-tbody">
+              <tr><td colspan="8" class="empty-row"><i class="fa-solid fa-circle-notch fa-spin"></i><p>Loading…</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ DONATIONS TAB ═══════════ -->
+    <div class="tab-section" id="tab-donations">
+      <div class="sec-head">
+        <div><h2>Donation Interests</h2><p>All registered donation pledges</p></div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span class="count-pill" id="pill-don">0 total</span>
+          <button class="export-btn" onclick="exportCSV('donations')"><i class="fa-solid fa-download"></i> Export CSV</button>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <div class="table-toolbar">
+          <input type="text" class="search-input" placeholder="Search by name, email, project…" oninput="filterTable('don-tbody', this.value)">
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th>#</th><th>Name</th><th>Email</th><th>Amount (₹)</th><th>Project</th><th>Date</th>
+            </tr></thead>
+            <tbody id="don-tbody">
+              <tr><td colspan="6" class="empty-row"><i class="fa-solid fa-circle-notch fa-spin"></i><p>Loading…</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ CONTACTS TAB ═══════════ -->
+    <div class="tab-section" id="tab-contacts">
+      <div class="sec-head">
+        <div><h2>Contact Messages</h2><p>All general enquiries and inbound messages</p></div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span class="count-pill" id="pill-msg">0 total</span>
+          <button class="export-btn" onclick="exportCSV('contacts')"><i class="fa-solid fa-download"></i> Export CSV</button>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <div class="table-toolbar">
+          <input type="text" class="search-input" placeholder="Search messages…" oninput="filterTable('msg-tbody', this.value)">
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th>#</th><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Date</th>
+            </tr></thead>
+            <tbody id="msg-tbody">
+              <tr><td colspan="6" class="empty-row"><i class="fa-solid fa-circle-notch fa-spin"></i><p>Loading…</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ENGAGEMENT TAB ═══════════ -->
+    <div class="tab-section" id="tab-engagement">
+
+      <div class="sec-head" style="margin-bottom:16px;"><div><h2>Project Likes</h2><p>Community appreciation per project</p></div></div>
+      <div class="likes-grid" id="likes-grid" style="margin-bottom:26px;">
+        <div style="color:var(--text3);font-size:.85rem;">Loading…</div>
+      </div>
+
+      <div class="sec-head">
+        <div><h2>Newsletter Subscribers</h2><p>All opted-in email addresses</p></div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span class="count-pill" id="pill-sub">0 subscribers</span>
+          <button class="export-btn" onclick="exportCSV('subscribers')"><i class="fa-solid fa-download"></i> Export CSV</button>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <div class="table-toolbar">
+          <input type="text" class="search-input" placeholder="Search by email…" oninput="filterTable('sub-tbody', this.value)">
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th>#</th><th>Email Address</th><th>Subscribed On</th>
+            </tr></thead>
+            <tbody id="sub-tbody">
+              <tr><td colspan="3" class="empty-row"><i class="fa-solid fa-circle-notch fa-spin"></i><p>Loading…</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<div id="toast-container"></div>
+
+<script>
+/* ══════════════════════════════════════════════
+   CONSTANTS
+══════════════════════════════════════════════ */
+const PROJ_NAMES = {
+  seva:'Project Seva', bachpanshala:'Bachpanshala', jeev:'Project Jeev',
+  udaan:'Project Udaan', prakriti:'Project Prakriti', vikas:'Project Vikas', general:'General'
+};
+const PROJ_COLORS = {
+  seva:'#0d9488', bachpanshala:'#3b82f6', jeev:'#f97316',
+  udaan:'#ec4899', prakriti:'#10b981', vikas:'#8b5cf6', general:'#94a3b8'
+};
+const TAB_META = {
+  overview:   ['Dashboard Overview',      'Real-time data · InAmigos Foundation'],
+  analytics:  ['Project Analytics',       'Visual breakdown of all engagement data'],
+  volunteers: ['Volunteer Applications',  'All submitted applications'],
+  donations:  ['Donation Interests',      'All registered pledges'],
+  contacts:   ['Contact Messages',        'All inbound enquiries'],
+  engagement: ['Likes & Subscribers',     'Community engagement data']
+};
+
+/* ══════════════════════════════════════════════
+   CACHED DATA
+══════════════════════════════════════════════ */
+let D = {
+  volunteers: [], donations: [], contacts: [], subscribers: [],
+  impact_stats: [], likes: [],
+  subscriber_count: 0, comment_count: 0, donation_total: 0
+};
+
+/* ══════════════════════════════════════════════
+   LOAD DATA — single source of truth: /api/admin/all
+══════════════════════════════════════════════ */
+async function loadAllData() {
+  const btn = document.getElementById('refresh-btn');
+  btn.classList.add('spinning');
+  showError(false);
+
+  try {
+    const res  = await fetch('/api/admin/all');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || 'API error');
+
+    /* ── Map API response to local D object ──
+       Server sends: { volunteers, donations, contacts, subscribers,
+                       subscriber_count, impact_stats, likes,
+                       comment_count, donation_total }
+    ── */
+    D.volunteers      = json.data.volunteers      || [];
+    D.donations       = json.data.donations       || [];
+    D.contacts        = json.data.contacts        || [];
+    D.subscribers     = json.data.subscribers     || [];
+    D.impact_stats    = json.data.impact_stats    || [];  // ← fixed: was 'stats'
+    D.likes           = json.data.likes           || [];
+    D.subscriber_count= json.data.subscriber_count|| 0;
+    D.comment_count   = json.data.comment_count   || 0;
+    D.donation_total  = json.data.donation_total  || 0;
+
+    renderAll();
+    hideLoading();
+    showToast('Dashboard refreshed ✓', 'success');
+  } catch (err) {
+    console.error('[Admin loadAllData]', err);
+    showError(true, err.message);
+    hideLoading();
+    showToast('Could not load data — is the server running?', 'error');
+  }
+
+  btn.classList.remove('spinning');
+}
+
+/* ══════════════════════════════════════════════
+   RENDER ALL SECTIONS
+══════════════════════════════════════════════ */
+function renderAll() {
+  const totalLikes = D.likes.reduce((a, b) => a + (b.count || 0), 0);
+
+  /* ── KPI Cards ── */
+  set('kpi-vol',  D.volunteers.length.toLocaleString('en-IN'));
+  set('kpi-don',  '₹' + D.donation_total.toLocaleString('en-IN'));
+  set('kpi-sub',  D.subscriber_count.toLocaleString('en-IN'));
+  set('kpi-com',  D.comment_count.toLocaleString('en-IN'));
+  set('kpi-lik',  totalLikes.toLocaleString('en-IN'));
+  set('kpi-msg',  D.contacts.length.toLocaleString('en-IN'));
+
+  /* ── Nav badges ── */
+  set('badge-vol', D.volunteers.length);
+  set('badge-don', D.donations.length);
+  set('badge-msg', D.contacts.length);
+
+  /* ── Impact stats (uses impact_stats array from server) ── */
+  const statsMap = {};
+  D.impact_stats.forEach(s => { statsMap[s.stat_key] = s.value; });
+  set('stat-meals', num(statsMap.meals_served      || 0));
+  set('stat-kids',  num(statsMap.children_educated || 0));
+  set('stat-ani',   num(statsMap.animals_helped    || 0));
+  set('stat-women', num(statsMap.women_empowered   || 0));
+
+  /* ── Count pills ── */
+  set('pill-vol', D.volunteers.length + ' total');
+  set('pill-don', D.donations.length  + ' total');
+  set('pill-msg', D.contacts.length   + ' total');
+  set('pill-sub', D.subscriber_count  + ' subscribers');
+
+  /* ── Tables ── */
+  renderRecentVolunteers();
+  renderRecentDonations();
+  renderVolunteersTable();
+  renderDonationsTable();
+  renderContactsTable();
+  renderSubscribersTable();
+  renderLikesGrid();
+  renderCharts();
+}
+
+/* ══════════════════════════════════════════════
+   RECENT TABLES (Overview tab)
+══════════════════════════════════════════════ */
+function renderRecentVolunteers() {
+  const tbody = document.getElementById('recent-vol-tbody');
+  const list  = D.volunteers.slice(0, 5);
+
+  if (!list.length) {
+    tbody.innerHTML = emptyRow(4, 'No volunteer applications yet. Share the website!');
+    return;
+  }
+  tbody.innerHTML = list.map(v => `
+    <tr>
+      <td>
+        <div class="td-name">${esc(v.name)}</div>
+        <div class="td-meta">${esc(v.email)}</div>
+      </td>
+      <td><span class="tag tag-${v.project}">${PROJ_NAMES[v.project] || v.project}</span></td>
+      <td><span class="tag tag-${v.involvement}">${v.involvement}</span></td>
+      <td style="white-space:nowrap;">${fmtDate(v.created_at)}</td>
+    </tr>
+  `).join('');
+}
+
+function renderRecentDonations() {
+  const tbody = document.getElementById('recent-don-tbody');
+  const list  = D.donations.slice(0, 5);
+
+  if (!list.length) {
+    tbody.innerHTML = emptyRow(4, 'No donation interests yet.');
+    return;
+  }
+  tbody.innerHTML = list.map(d => `
+    <tr>
+      <td>
+        <div class="td-name">${esc(d.name || 'Anonymous')}</div>
+        <div class="td-meta">${esc(d.email || '—')}</div>
+      </td>
+      <td><span class="tag tag-amount">₹${parseInt(d.amount).toLocaleString('en-IN')}</span></td>
+      <td><span class="tag tag-${d.project}">${PROJ_NAMES[d.project] || d.project}</span></td>
+      <td style="white-space:nowrap;">${fmtDate(d.created_at)}</td>
+    </tr>
+  `).join('');
+}
+
+/* ══════════════════════════════════════════════
+   FULL TABLES
+══════════════════════════════════════════════ */
+function renderVolunteersTable() {
+  const tbody = document.getElementById('vol-tbody');
+  if (!D.volunteers.length) {
+    tbody.innerHTML = emptyRow(8, 'No volunteer applications yet.');
+    return;
+  }
+  tbody.innerHTML = D.volunteers.map((v, i) => `
+    <tr data-search="${esc((v.name+v.email+v.project+v.involvement+v.phone).toLowerCase())}">
+      <td style="color:var(--text3);">${i + 1}</td>
+      <td><div class="td-name">${esc(v.name)}</div></td>
+      <td class="td-meta">${esc(v.email)}</td>
+      <td class="td-meta">${esc(v.phone)}</td>
+      <td><span class="tag tag-${v.project}">${PROJ_NAMES[v.project] || v.project}</span></td>
+      <td><span class="tag tag-${v.involvement}">${v.involvement}</span></td>
+      <td class="td-msg" title="${esc(v.message)}">${esc(v.message)}</td>
+      <td style="white-space:nowrap;">${fmtDate(v.created_at)}</td>
+    </tr>
+  `).join('');
+}
+
+function renderDonationsTable() {
+  const tbody = document.getElementById('don-tbody');
+  if (!D.donations.length) {
+    tbody.innerHTML = emptyRow(6, 'No donation interests yet.');
+    return;
+  }
+  tbody.innerHTML = D.donations.map((d, i) => `
+    <tr data-search="${esc((d.name+d.email+d.project).toLowerCase())}">
+      <td style="color:var(--text3);">${i + 1}</td>
+      <td><div class="td-name">${esc(d.name || 'Anonymous')}</div></td>
+      <td class="td-meta">${esc(d.email || '—')}</td>
+      <td><span class="tag tag-amount">₹${parseInt(d.amount).toLocaleString('en-IN')}</span></td>
+      <td><span class="tag tag-${d.project}">${PROJ_NAMES[d.project] || d.project}</span></td>
+      <td style="white-space:nowrap;">${fmtDate(d.created_at)}</td>
+    </tr>
+  `).join('');
+}
+
+function renderContactsTable() {
+  const tbody = document.getElementById('msg-tbody');
+  if (!D.contacts.length) {
+    tbody.innerHTML = emptyRow(6, 'No contact messages yet.');
+    return;
+  }
+  tbody.innerHTML = D.contacts.map((c, i) => `
+    <tr data-search="${esc((c.name+c.email+(c.subject||'')+(c.message||'')).toLowerCase())}">
+      <td style="color:var(--text3);">${i + 1}</td>
+      <td><div class="td-name">${esc(c.name)}</div></td>
+      <td class="td-meta">${esc(c.email)}</td>
+      <td class="td-msg">${esc(c.subject || '—')}</td>
+      <td class="td-msg" title="${esc(c.message)}">${esc(c.message)}</td>
+      <td style="white-space:nowrap;">${fmtDate(c.created_at)}</td>
+    </tr>
+  `).join('');
+}
+
+function renderSubscribersTable() {
+  const tbody = document.getElementById('sub-tbody');
+  if (!D.subscribers.length) {
+    tbody.innerHTML = emptyRow(3, 'No subscribers yet.');
+    return;
+  }
+  tbody.innerHTML = D.subscribers.map((s, i) => `
+    <tr data-search="${esc(s.email.toLowerCase())}">
+      <td style="color:var(--text3);">${i + 1}</td>
+      <td class="td-name">${esc(s.email)}</td>
+      <td style="white-space:nowrap;">${fmtDate(s.created_at)}</td>
+    </tr>
+  `).join('');
+}
+
+/* ══════════════════════════════════════════════
+   LIKES GRID
+══════════════════════════════════════════════ */
+function renderLikesGrid() {
+  const grid = document.getElementById('likes-grid');
+  if (!D.likes.length) {
+    grid.innerHTML = '<p style="color:var(--text3);font-size:.82rem;">No likes recorded yet.</p>';
+    return;
+  }
+  grid.innerHTML = D.likes
+    .sort((a, b) => b.count - a.count)
+    .map(l => `
+      <div class="like-card">
+        <div class="like-ico"><i class="fa-solid fa-heart"></i></div>
+        <div class="proj-name">${PROJ_NAMES[l.project_id] || l.project_id}</div>
+        <div class="like-num">${l.count}</div>
+      </div>
+    `).join('');
+}
+
+/* ══════════════════════════════════════════════
+   CHARTS
+══════════════════════════════════════════════ */
+function renderCharts() {
+  /* Volunteers by project */
+  renderBar('chart-vol', groupCount(D.volunteers, 'project'), false);
+
+  /* Donations by project (summed ₹) */
+  const donAmt = {};
+  D.donations.forEach(d => { donAmt[d.project] = (donAmt[d.project]||0) + d.amount; });
+  renderBar('chart-don', donAmt, true);
+
+  /* Likes */
+  const likeMap = {};
+  D.likes.forEach(l => { likeMap[l.project_id] = l.count; });
+  renderBar('chart-lik', likeMap, false);
+
+  /* Volunteer mode split */
+  renderBar('chart-mode', groupCount(D.volunteers, 'involvement'), false,
+    { field:'On-Field', virtual:'Virtual / Remote' },
+    { field:'#0d9488', virtual:'#8b5cf6' }
+  );
+}
+
+function renderBar(id, data, currency, labelOverride, colorOverride) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const entries = Object.entries(data).sort((a,b) => b[1] - a[1]);
+  if (!entries.length) {
+    el.innerHTML = '<p class="no-chart-data">No data yet — submissions will appear here.</p>';
+    return;
+  }
+  const max = Math.max(...entries.map(e => e[1]));
+  el.innerHTML = entries.map(([key, val]) => {
+    const pct   = max > 0 ? (val / max * 100).toFixed(1) : 0;
+    const color = (colorOverride && colorOverride[key]) || PROJ_COLORS[key] || '#64748b';
+    const label = (labelOverride && labelOverride[key]) || PROJ_NAMES[key] || key;
+    const disp  = currency ? '₹' + parseInt(val).toLocaleString('en-IN') : val;
+    return `
+      <div class="bar-row">
+        <div class="bar-lbl" title="${label}">${label}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+        <div class="bar-count" style="color:${color};">${disp}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════
+   SEARCH FILTER
+══════════════════════════════════════════════ */
+function filterTable(tbodyId, query) {
+  const q = query.toLowerCase().trim();
+  document.getElementById(tbodyId)?.querySelectorAll('tr[data-search]').forEach(row => {
+    row.style.display = (!q || row.dataset.search.includes(q)) ? '' : 'none';
+  });
+}
+
+/* ══════════════════════════════════════════════
+   CSV EXPORT
+══════════════════════════════════════════════ */
+function exportCSV(type) {
+  let rows = [], filename = '';
+
+  if (type === 'volunteers') {
+    filename = 'inamigos_volunteers.csv';
+    rows = [['#','Name','Email','Phone','Project','Mode','Message','Applied On']];
+    D.volunteers.forEach((v,i) => rows.push([i+1, v.name, v.email, v.phone, v.project, v.involvement, v.message, v.created_at]));
+  } else if (type === 'donations') {
+    filename = 'inamigos_donations.csv';
+    rows = [['#','Name','Email','Amount','Project','Date']];
+    D.donations.forEach((d,i) => rows.push([i+1, d.name||'Anonymous', d.email||'', d.amount, d.project, d.created_at]));
+  } else if (type === 'contacts') {
+    filename = 'inamigos_contacts.csv';
+    rows = [['#','Name','Email','Subject','Message','Date']];
+    D.contacts.forEach((c,i) => rows.push([i+1, c.name, c.email, c.subject||'', c.message, c.created_at]));
+  } else if (type === 'subscribers') {
+    filename = 'inamigos_subscribers.csv';
+    rows = [['#','Email','Subscribed On']];
+    D.subscribers.forEach((s,i) => rows.push([i+1, s.email, s.created_at]));
+  }
+
+  const csv = rows.map(r => r.map(cell => `"${String(cell||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([csv], {type:'text/csv'})),
+    download: filename
+  });
+  a.click();
+  showToast('CSV downloaded!', 'success');
+}
+
+/* ══════════════════════════════════════════════
+   TAB NAVIGATION
+══════════════════════════════════════════════ */
+function showTab(name, triggerEl) {
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const section = document.getElementById('tab-' + name);
+  if (section) section.classList.add('active');
+  if (triggerEl) triggerEl.classList.add('active');
+  const [title, sub] = TAB_META[name] || ['Dashboard', ''];
+  set('page-title', title);
+  set('page-sub', sub);
+  closeSidebar();
+}
+
+/* ══════════════════════════════════════════════
+   MOBILE SIDEBAR
+══════════════════════════════════════════════ */
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('show');
+}
+
+/* ══════════════════════════════════════════════
+   UTILITIES
+══════════════════════════════════════════════ */
+function set(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+function num(n)       { return parseInt(n).toLocaleString('en-IN'); }
+function esc(s)       { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtDate(dt)  {
+  if (!dt) return '—';
+  const d = new Date(dt);
+  return isNaN(d.getTime()) ? dt : d.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
+}
+function emptyRow(cols, msg) {
+  return `<tr><td colspan="${cols}" class="empty-row"><i class="fa-regular fa-folder-open"></i><p>${msg}</p></td></tr>`;
+}
+function groupCount(arr, key) {
+  const r = {};
+  arr.forEach(item => { r[item[key]] = (r[item[key]] || 0) + 1; });
+  return r;
+}
+
+function hideLoading() {
+  const el = document.getElementById('loading-overlay');
+  el.classList.add('hidden');
+  setTimeout(() => { el.style.display = 'none'; }, 500);
+}
+function showError(show, msg) {
+  const el = document.getElementById('error-banner');
+  el.classList.toggle('show', show);
+  if (msg) document.getElementById('error-text').textContent = 'Error: ' + msg + ' — Make sure the server is running (npm start).';
+}
+
+function showToast(message, type) {
+  const container = document.getElementById('toast-container');
+  const colors = { success:'#10b981', error:'#ef4444', info:'#3b82f6' };
+  const icons  = { success:'fa-circle-check', error:'fa-circle-xmark', info:'fa-circle-info' };
+  const color  = colors[type] || colors.info;
+  const toast  = document.createElement('div');
+  toast.style.cssText = `
+    background:var(--bg2);border:1px solid ${color}33;border-left:4px solid ${color};
+    color:var(--text);padding:11px 16px;border-radius:10px;font-size:0.83rem;
+    display:flex;align-items:center;gap:9px;box-shadow:0 8px 24px rgba(0,0,0,0.35);
+    transform:translateX(120%);transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+    max-width:300px;font-family:var(--font);
+  `;
+  toast.innerHTML = `<i class="fa-solid ${icons[type]||icons.info}" style="color:${color};font-size:.88rem;flex-shrink:0;"></i><span>${message}</span>`;
+  container.appendChild(toast);
+  requestAnimationFrame(() => { toast.style.transform = 'translateX(0)'; });
+  setTimeout(() => { toast.style.transform = 'translateX(120%)'; setTimeout(() => toast.remove(), 350); }, 3200);
+}
+
+/* ══════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  loadAllData();
+  setInterval(loadAllData, 60000); // auto-refresh every 60s
+});
+</script>
+</body>
+</html>
